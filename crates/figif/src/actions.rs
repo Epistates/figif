@@ -2,8 +2,8 @@
 
 #![allow(dead_code)]
 
+use figif_core::hashers::ImageHash;
 use figif_core::{Analysis, EncodeConfig};
-use img_hash::ImageHash;
 use std::path::PathBuf;
 
 use crate::ui::operations_menu::OptimizeOption;

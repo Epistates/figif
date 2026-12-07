@@ -23,11 +23,13 @@ fn hashes<H: FrameHasher<Hash = ImageHash>>(hasher: &H) -> Vec<Vec<u8>> {
 
 #[test]
 fn dhash_values_are_stable() {
+    // image_hasher resizes with image 0.25 (img_hash used image 0.23); one
+    // bit of the second frame's dHash moved (0xd3 -> 0xc3) with it.
     assert_eq!(
         hashes(&DHasher::new()),
         [
             [0x3f, 0xcf, 0xf9, 0x3f, 0xe7, 0xf9, 0x9f, 0xe7],
-            [0xcf, 0x73, 0xc9, 0x73, 0xcd, 0x66, 0xd3, 0xa5],
+            [0xcf, 0x73, 0xc9, 0x73, 0xcd, 0x66, 0xc3, 0xa5],
             [0x67, 0xcd, 0xa6, 0x5d, 0x59, 0xb2, 0x9b, 0x36],
         ]
     );
@@ -63,5 +65,5 @@ fn distances_are_stable() {
     let a = hasher.hash_frame(&frame(0));
     let b = hasher.hash_frame(&frame(1));
     assert_eq!(hasher.distance(&a, &a), 0);
-    assert_eq!(hasher.distance(&a, &b), 28);
+    assert_eq!(hasher.distance(&a, &b), 29);
 }

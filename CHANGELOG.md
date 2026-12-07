@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **figif-core** (breaking): perceptual hashing uses `image_hasher`, the
+  maintained successor of the unmaintained `img_hash`. `figif_core::hashers::ImageHash`
+  is now `image_hasher::ImageHash`, so code that names `img_hash::ImageHash`
+  should use `figif_core::hashers::ImageHash` instead. Its `to_base64` output
+  has no `=` padding. Frames are hashed without a pixel copy, and an occasional
+  hash bit can differ from 0.1.0 because frames are resized with `image` 0.25.
+
+### Security
+
+- `img_hash` pulled in `transpose` 0.1, which has a buffer overflow
+  (RUSTSEC-2023-0080). The dependency tree now uses `transpose` 0.2.3.
+
 ## [0.1.0] - 2026-03-13
 
 ### Added

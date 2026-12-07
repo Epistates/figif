@@ -109,7 +109,10 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn preview_ops(analysis: &figif_core::Analysis<img_hash::ImageHash>, ops: &figif_core::SegmentOps) {
+fn preview_ops(
+    analysis: &figif_core::Analysis<figif_core::hashers::ImageHash>,
+    ops: &figif_core::SegmentOps,
+) {
     let output_frames = analysis.apply_operations(ops);
     let output_duration: u32 = output_frames
         .iter()

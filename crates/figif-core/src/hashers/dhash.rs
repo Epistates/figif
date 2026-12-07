@@ -2,7 +2,7 @@
 
 use crate::traits::FrameHasher;
 use image::RgbaImage;
-use img_hash::{HashAlg, HasherConfig, ImageHash};
+use image_hasher::{HashAlg, HasherConfig, ImageHash};
 
 /// Difference hash (dHash) for fast duplicate detection.
 ///
@@ -69,7 +69,7 @@ impl DHasher {
         self.hash_width * self.hash_height
     }
 
-    fn build_hasher(&self) -> img_hash::Hasher {
+    fn build_hasher(&self) -> image_hasher::Hasher {
         HasherConfig::new()
             .hash_alg(HashAlg::Gradient)
             .hash_size(self.hash_width, self.hash_height)
@@ -81,15 +81,7 @@ impl FrameHasher for DHasher {
     type Hash = ImageHash;
 
     fn hash_frame(&self, image: &RgbaImage) -> Self::Hash {
-        let hasher = self.build_hasher();
-        // Convert to img_hash's image type via raw pixel conversion
-        let (width, height) = image.dimensions();
-        let raw = image.as_raw().clone();
-        let img_hash_image: img_hash::image::RgbaImage =
-            img_hash::image::ImageBuffer::from_raw(width, height, raw)
-                .expect("image dimensions should match");
-        let dynamic = img_hash::image::DynamicImage::ImageRgba8(img_hash_image);
-        hasher.hash_image(&dynamic)
+        self.build_hasher().hash_image(image)
     }
 
     fn distance(&self, a: &Self::Hash, b: &Self::Hash) -> u32 {

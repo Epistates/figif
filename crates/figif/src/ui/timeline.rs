@@ -62,7 +62,7 @@ fn render_segments_timeline(
     app: &App,
     frame: &mut Frame,
     area: Rect,
-    analysis: &figif_core::Analysis<img_hash::ImageHash>,
+    analysis: &figif_core::Analysis<figif_core::hashers::ImageHash>,
 ) {
     let theme = &app.theme;
     let segments = &analysis.segments;
@@ -243,7 +243,7 @@ fn render_frames_timeline(
     app: &App,
     frame: &mut Frame,
     area: Rect,
-    analysis: &figif_core::Analysis<img_hash::ImageHash>,
+    analysis: &figif_core::Analysis<figif_core::hashers::ImageHash>,
     segment_id: usize,
 ) {
     let theme = &app.theme;
