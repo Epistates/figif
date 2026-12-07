@@ -747,7 +747,7 @@ impl<H: Clone + Sync + Send> Analysis<H> {
 
         // Sort static segments by duration (longest first)
         let mut static_segs: Vec<_> = self.segments.iter().filter(|s| s.is_static).collect();
-        static_segs.sort_by(|a, b| b.total_duration_cs.cmp(&a.total_duration_cs));
+        static_segs.sort_by_key(|s| std::cmp::Reverse(s.total_duration_cs));
 
         let mut ops = SegmentOps::new();
         let mut removed_ms: u64 = 0;
