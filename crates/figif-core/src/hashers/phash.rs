@@ -12,11 +12,13 @@ use image_hasher::{HashAlg, HasherConfig, ImageHash};
 ///
 /// # Algorithm
 ///
-/// 1. Resize image to 32x32
-/// 2. Convert to grayscale
+/// 1. Convert to grayscale
+/// 2. Resize to twice the hash size (16x16 for the default 8x8 hash)
 /// 3. Apply DCT (Discrete Cosine Transform)
 /// 4. Keep only low-frequency components (top-left 8x8)
 /// 5. Compute median and create hash based on above/below median
+///
+/// This is the median DCT hash of libpHash, computed by `image_hasher`.
 ///
 /// # Example
 ///
@@ -47,8 +49,9 @@ impl PHasher {
 
     /// Create a pHash hasher with custom hash dimensions.
     ///
-    /// The actual DCT is computed on a larger image (4x the hash size),
-    /// then only the low-frequency components are kept.
+    /// The DCT is computed on an image twice the hash width and height,
+    /// then only the low-frequency components are kept. Square sizes work
+    /// best.
     pub fn with_size(width: u32, height: u32) -> Self {
         Self {
             hash_width: width,
@@ -73,7 +76,8 @@ impl PHasher {
 
     fn build_hasher(&self) -> image_hasher::Hasher {
         HasherConfig::new()
-            .hash_alg(HashAlg::DoubleGradient)
+            .hash_alg(HashAlg::Median)
+            .preproc_dct()
             .hash_size(self.hash_width, self.hash_height)
             .to_hasher()
     }

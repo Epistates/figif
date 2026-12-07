@@ -37,12 +37,14 @@ fn dhash_values_are_stable() {
 
 #[test]
 fn phash_values_are_stable() {
+    // The median DCT hash. Until 0.2 PHasher computed a 40-bit double
+    // gradient hash instead, so 0.1 pHash values are not comparable.
     assert_eq!(
         hashes(&PHasher::new()),
         [
-            [0xe3, 0xed, 0x53, 0x8a, 0x10],
-            [0xdb, 0xbf, 0xd9, 0x4d, 0x71],
-            [0xbb, 0xd7, 0x75, 0x96, 0x4b],
+            [0x21, 0xb8, 0xf2, 0xf8, 0xe0, 0xe8, 0x2d, 0x76],
+            [0x85, 0xa8, 0x52, 0xf1, 0x58, 0xf0, 0x3f, 0x97],
+            [0xc1, 0x39, 0x61, 0xc6, 0xa8, 0x78, 0x73, 0xee],
         ]
     );
 }
@@ -57,6 +59,23 @@ fn blockhash_values_are_stable() {
             [0x6c, 0xd2, 0xa8, 0xf0, 0x52, 0xa5, 0x92, 0xec],
         ]
     );
+}
+
+/// Thresholds scale with `hash_bits()`, so every hash must carry exactly
+/// one bit per cell of its configured size.
+#[test]
+fn hashes_have_one_bit_per_cell() {
+    fn bits<H: FrameHasher<Hash = ImageHash>>(hasher: &H) -> u32 {
+        8 * hasher.hash_frame(&frame(0)).as_bytes().len() as u32
+    }
+    for size in [8, 16] {
+        let d = DHasher::with_size(size, size);
+        let p = PHasher::with_size(size, size);
+        let b = BlockHasher::with_size(size, size);
+        assert_eq!(bits(&d), d.hash_bits(), "dHash {size}x{size}");
+        assert_eq!(bits(&p), p.hash_bits(), "pHash {size}x{size}");
+        assert_eq!(bits(&b), b.hash_bits(), "blockhash {size}x{size}");
+    }
 }
 
 #[test]

@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   has no `=` padding. Frames are hashed without a pixel copy, and an occasional
   hash bit can differ from 0.1.0 because frames are resized with `image` 0.25.
 
+### Fixed
+
+- **figif-core** (breaking): `PHasher` computes the DCT perceptual hash its
+  documentation describes (median of the low-frequency DCT coefficients, as
+  in libpHash). It previously computed a double gradient hash, and its hashes
+  were 40 bits instead of the 64 that `hash_bits()` and `suggested_threshold()`
+  assume for the default 8x8 size.
+
 ### Security
 
 - `img_hash` pulled in `transpose` 0.1, which has a buffer overflow
