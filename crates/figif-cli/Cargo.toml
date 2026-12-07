@@ -25,11 +25,9 @@ color-eyre.workspace = true
 indicatif.workspace = true
 console.workspace = true
 dialoguer.workspace = true
-tabled.workspace = true
 
 # Config
 confy.workspace = true
-directories.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 toml = "1.0.6"
