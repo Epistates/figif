@@ -15,7 +15,7 @@ parallel = ["dep:rayon"]
 thiserror = { workspace = true }
 image = { workspace = true }
 gif = { workspace = true }
-img_hash = { workspace = true }
+image_hasher = { workspace = true }
 gifski = { workspace = true, optional = true }
 rayon = { workspace = true, optional = true }
 rgb = "0.8.53"

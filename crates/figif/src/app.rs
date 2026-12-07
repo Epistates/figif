@@ -114,7 +114,7 @@ pub struct App {
     /// View mode (segment list vs frame list)
     pub view_mode: ViewMode,
     /// Loaded GIF analysis (type-erased for simplicity)
-    pub analysis: Option<figif_core::Analysis<img_hash::ImageHash>>,
+    pub analysis: Option<figif_core::Analysis<figif_core::hashers::ImageHash>>,
     /// File path
     pub file_path: Option<PathBuf>,
     /// Currently selected segment index
@@ -258,7 +258,7 @@ impl App {
     /// Complete the loading process with the analysis result.
     fn finish_loading(
         &mut self,
-        result: Result<figif_core::Analysis<img_hash::ImageHash>, String>,
+        result: Result<figif_core::Analysis<figif_core::hashers::ImageHash>, String>,
     ) {
         self.loading_file = false;
 
@@ -1403,7 +1403,7 @@ impl App {
     /// Build operations for selected segments (or current if none selected).
     fn build_ops_for_selected<F>(
         &self,
-        analysis: &figif_core::Analysis<img_hash::ImageHash>,
+        analysis: &figif_core::Analysis<figif_core::hashers::ImageHash>,
         op_fn: F,
     ) -> SegmentOps
     where

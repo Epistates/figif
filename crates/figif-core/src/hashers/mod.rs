@@ -28,5 +28,5 @@ pub use blockhash::BlockHasher;
 pub use dhash::DHasher;
 pub use phash::PHasher;
 
-/// Re-export the ImageHash type from img_hash for convenience.
-pub use img_hash::ImageHash;
+/// Re-export the ImageHash type from image_hasher for convenience.
+pub use image_hasher::ImageHash;

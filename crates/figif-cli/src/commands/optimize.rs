@@ -77,7 +77,7 @@ pub fn run(args: OptimizeArgs, output: &OutputContext) -> Result<()> {
     };
 
     // Run analysis with selected hasher
-    let analysis: figif_core::Analysis<img_hash::ImageHash> = match args.hasher {
+    let analysis: figif_core::Analysis<figif_core::hashers::ImageHash> = match args.hasher {
         HasherType::Dhash => {
             let figif = Figif::new()
                 .with_hasher(DHasher::new())
@@ -249,7 +249,7 @@ pub fn run(args: OptimizeArgs, output: &OutputContext) -> Result<()> {
 
 fn build_operations(
     args: &OptimizeArgs,
-    analysis: &figif_core::Analysis<img_hash::ImageHash>,
+    analysis: &figif_core::Analysis<figif_core::hashers::ImageHash>,
 ) -> Result<SegmentOps> {
     let mut ops = SegmentOps::new();
 

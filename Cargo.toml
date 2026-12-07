@@ -15,7 +15,7 @@ image = { version = "0.25.10", default-features = false, features = ["gif", "png
 gif = "0.14.1"
 
 # Hashing
-img_hash = "3.2"
+image_hasher = "3.1"
 
 # Lossy encoding (optional)
 gifski = "1.34"

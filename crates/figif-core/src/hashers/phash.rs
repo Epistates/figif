@@ -2,7 +2,7 @@
 
 use crate::traits::FrameHasher;
 use image::RgbaImage;
-use img_hash::{HashAlg, HasherConfig, ImageHash};
+use image_hasher::{HashAlg, HasherConfig, ImageHash};
 
 /// Perceptual hash (pHash) using Discrete Cosine Transform.
 ///
@@ -12,11 +12,13 @@ use img_hash::{HashAlg, HasherConfig, ImageHash};
 ///
 /// # Algorithm
 ///
-/// 1. Resize image to 32x32
-/// 2. Convert to grayscale
+/// 1. Convert to grayscale
+/// 2. Resize to twice the hash size (16x16 for the default 8x8 hash)
 /// 3. Apply DCT (Discrete Cosine Transform)
 /// 4. Keep only low-frequency components (top-left 8x8)
 /// 5. Compute median and create hash based on above/below median
+///
+/// This is the median DCT hash of libpHash, computed by `image_hasher`.
 ///
 /// # Example
 ///
@@ -47,8 +49,9 @@ impl PHasher {
 
     /// Create a pHash hasher with custom hash dimensions.
     ///
-    /// The actual DCT is computed on a larger image (4x the hash size),
-    /// then only the low-frequency components are kept.
+    /// The DCT is computed on an image twice the hash width and height,
+    /// then only the low-frequency components are kept. Square sizes work
+    /// best.
     pub fn with_size(width: u32, height: u32) -> Self {
         Self {
             hash_width: width,
@@ -71,9 +74,10 @@ impl PHasher {
         self.hash_width * self.hash_height
     }
 
-    fn build_hasher(&self) -> img_hash::Hasher {
+    fn build_hasher(&self) -> image_hasher::Hasher {
         HasherConfig::new()
-            .hash_alg(HashAlg::DoubleGradient)
+            .hash_alg(HashAlg::Median)
+            .preproc_dct()
             .hash_size(self.hash_width, self.hash_height)
             .to_hasher()
     }
@@ -83,15 +87,7 @@ impl FrameHasher for PHasher {
     type Hash = ImageHash;
 
     fn hash_frame(&self, image: &RgbaImage) -> Self::Hash {
-        let hasher = self.build_hasher();
-        // Convert to img_hash's image type via raw pixel conversion
-        let (width, height) = image.dimensions();
-        let raw = image.as_raw().clone();
-        let img_hash_image: img_hash::image::RgbaImage =
-            img_hash::image::ImageBuffer::from_raw(width, height, raw)
-                .expect("image dimensions should match");
-        let dynamic = img_hash::image::DynamicImage::ImageRgba8(img_hash_image);
-        hasher.hash_image(&dynamic)
+        self.build_hasher().hash_image(image)
     }
 
     fn distance(&self, a: &Self::Hash, b: &Self::Hash) -> u32 {
