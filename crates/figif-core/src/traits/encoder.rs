@@ -58,10 +58,7 @@ pub trait GifEncoderExt: GifEncoder {
     /// Check if this encoder can handle the given configuration.
     fn can_encode(&self, config: &EncodeConfig) -> bool {
         // If lossy quality is requested, encoder must support it
-        if config.lossy_quality.is_some() && !self.supports_lossy() {
-            return false;
-        }
-        true
+        config.lossy_quality.is_none() || self.supports_lossy()
     }
 }
 
